@@ -194,14 +194,19 @@ def solve_bytes(data):
 
 
 def main():
-    if os.path.isdir('/input'):
-        files = sorted(f for f in os.listdir('/input') if f.endswith('.in'))
+    # In the sandbox the mounts are /input and /output; the harness also
+    # names them via MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR (on the process
+    # driver those point at host directories instead of the mount paths).
+    idir = os.environ.get('MAKEFUN_INPUT_DIR') or '/input'
+    if os.path.isdir(idir):
+        files = sorted(f for f in os.listdir(idir) if f.endswith('.in'))
         name = files[0]
-        with open('/input/' + name, 'rb') as f:
+        with open(os.path.join(idir, name), 'rb') as f:
             data = f.read()
         res = solve_bytes(data)
-        os.makedirs('/output', exist_ok=True)
-        with open('/output/' + name[:-3] + '.out', 'w') as f:
+        odir = os.environ.get('MAKEFUN_OUTPUT_DIR') or '/output'
+        os.makedirs(odir, exist_ok=True)
+        with open(os.path.join(odir, name[:-3] + '.out'), 'w') as f:
             f.write(res)
     else:
         sys.stdout.write(solve_bytes(sys.stdin.buffer.read()))
